@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Barlow Condensed', system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #0d1117;
+    color: #e6edf3;
+    overflow-x: hidden;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle scrollbars for inspector logs */
+.arena-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.arena-scroll::-webkit-scrollbar-track {
+  background: #131822;
+}
+
+.arena-scroll::-webkit-scrollbar-thumb {
+  background: #2b3446;
+  border-radius: 3px;
+}
+
+.arena-scroll::-webkit-scrollbar-thumb:hover {
+  background: #3d4961;
+}

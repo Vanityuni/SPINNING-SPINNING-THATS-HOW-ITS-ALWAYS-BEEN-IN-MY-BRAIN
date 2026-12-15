@@ -1,0 +1,844 @@
+COMPLETE CODE REPAIR, REBUILD, AND AI IMPROVEMENT
+I am building a browser-based character combat simulator using HTML, CSS, and JavaScript. I need you to inspect my uploaded project files, repair the existing code, rebuild missing or incomplete sections, and return a fully working version of the entire project.
+
+Do not just explain what needs fixing. Actually write the code.
+1. Main objective
+This is a MUGEN-inspired character combat sandbox with independently controlled AI fighters.
+
+The first character is Sonic.
+
+The goal is to create advanced fighting AI that can:
+- Analyze opponents and their behavior.
+- Make tactical decisions instead of randomly selecting attacks.
+- Learn from previous encounters.
+- Remember individual opponents.
+- Adapt to different fighting styles.
+- Recognize dangerous situations.
+- Choose when to attack, defend, dodge, retreat, approach, interrupt, or transform.
+- Improve through experience and permanent stat progression.
+- Retain learned information between sessions.
+The AI should be intelligent even at low levels. Intelligence and experience must be separate systems. A level 1 character should still be capable of making clever decisions, even if their stats and combat experience are limited.
+2. IMPORTANT: Preserve and repair my existing architecture
+Inspect every uploaded file before making changes.
+
+My existing project uses a shared global namespace:
+
+globalThis.CSB
+
+The code is organized into separate JavaScript modules using IIFEs.
+
+For example:
+
+(function (CSB) { ... })((globalThis.CSB = globalThis.CSB || {}));
+
+Preserve this architecture unless there is a compelling technical reason to change it.
+
+Do not unnecessarily replace the entire project with a new framework.
+
+Do not remove existing systems simply because they are incomplete.
+
+Do not create duplicate systems that conflict with existing ones.
+
+Maintain compatibility between every module.
+
+Pay particular attention to these existing systems:
+- CSB.U — utilities.
+- CSB.Persistence — saving and loading.
+- CSB.Personality — personality traits.
+- CSB.Memory — opponent-specific and general memory.
+- CSB.Characters — character definitions and moves.
+- CSB.Progression — EXP, levels, and stat growth.
+- CSB.CharacterAI — fighter AI.
+- Arena — combat simulation.
+If a referenced system is missing, incomplete, or broken, rebuild it.
+3. Existing code structures
+These are important details from my existing code. Use them as compatibility requirements.
+util.js
+My utility module contains:
+- CSB.U.clamp(v, a, b)
+- CSB.U.lerp(a, b, t)
+- CSB.U.dist(a, b)
+- CSB.U.ang(a, b)
+- CSB.U.angDiff(a, b)
+- CSB.U.uid(p)
+- CSB.U.pick(a)
+- CSB.U.gauss()
+- CSB.U.clone(o)
+- CSB.U.esc(s)
+Keep these functions available and repair them if necessary.
+Persistence system
+The persistence module uses:
+
+const KEY = 'cis_save_v1';
+
+It has default settings including:
+- aiInterval: 0.15
+- learningSpeed: 1
+- expBase: 100
+- expGrowth: 1.25
+- maxLevel: 50
+- formEvery: 2
+- growthMult: 1
+- simSpeed: 1
+- autoRematch: true
+- obstacles: true
+EXP rewards include:
+- Landing a hit.
+- Evading an attack.
+- Blocking.
+- Countering.
+- Interrupting.
+- Winning.
+- Encountering a new opponent.
+- Performing a technique.
+- Surviving.
+Preserve saving, loading, importing, exporting, migration, and wiping functionality.
+
+All important character progression and AI memory must persist between browser sessions.
+
+Handle corrupted or outdated save data safely.
+Personality system
+The personality system uses these traits:
+- aggression
+- patience
+- confidence
+- caution
+- riskTolerance
+- curiosity
+- adaptability
+- persistence
+- protectiveness
+- unpredictability
+It already includes:
+- CSB.Personality.jitter(base, amt)
+- CSB.Personality.withBias(p, bias)
+- CSB.Personality.describe(p)
+Keep these traits meaningful.
+
+Personality should influence how a character fights, but should not completely override tactical reasoning.
+
+For example:
+- Aggressive fighters pursue opportunities more often.
+- Patient fighters wait for openings.
+- Cautious fighters avoid unnecessary risks.
+- Confident fighters are more willing to pressure opponents.
+- Curious fighters experiment with unfamiliar techniques.
+- Adaptable fighters change strategies when their current approach fails.
+- Persistent fighters continue pursuing a strategy that has demonstrated success.
+Memory system
+The existing memory system uses:
+
+CSB.Memory
+
+Its memory structure includes:
+- memory.long.opponents
+- memory.long.general
+- opponent-specific tells
+- move performance
+- strategy performance
+- counters
+- combos
+- interrupts
+- approach attempts
+- flank attempts
+- encounters
+- wins and losses
+- rivalry
+Existing functions include:
+- newMemory()
+- peek(c, oc)
+- getOpp(c, oc)
+- tellEntry(c, oc, tell)
+- conf(e)
+- tellInfo(c, oc, tell)
+- knowledge(c, oc)
+- moveRate(c, oc, moveId)
+- bump(obj, key, field, n)
+Preserve these APIs where possible.
+
+The AI should use this memory to recognize individual opponents and remember what has happened in previous fights.
+
+It should be able to learn things such as:
+- Which attacks an opponent frequently uses.
+- Which attacks tend to hit it.
+- Which attacks it can reliably evade.
+- Which attacks it struggles to block.
+- How an opponent approaches.
+- Whether an opponent favors close or long range.
+- Whether an opponent repeatedly uses the same combo.
+- Which of its own moves work best against that specific opponent.
+- Which strategies have failed repeatedly.
+Memory confidence should increase with repeated observations. A single encounter should not automatically make the AI completely certain about an opponent.
+Character manager
+The existing character manager uses:
+
+CSB.Characters.defs
+
+Character definitions contain:
+- id
+- name
+- color
+- baseStats
+- growth
+- personality
+- intel
+- moves
+- forms
+Important compatibility detail: character moves are stored in an object/map keyed by move ID, not necessarily an array.
+
+Move definitions use fields such as:
+- id
+- name
+- tell
+- kind
+- dmg
+- reach
+- radius
+- windup
+- active
+- recover
+- stagger
+- knock
+- cost
+- lunge
+- turn
+- minRange
+- projSpeed
+- projLife
+Use dmg, not damage. Use recover, not recovery.
+
+Do not assume moves are stored in f.c.moves. Inspect the actual character manager and combat code to determine how the active form and its moves are accessed.
+
+The Sonic character definition already has a base stat profile, growth values, personality, intelligence settings, and a collection of moves including:
+- Jab
+- Kick
+- Spin Slash
+- Spin Dash
+- Homing Attack
+- Chaos Blast
+- Flash Strike
+- Prism Beam
+- Chaos Burst
+- Heavy Swipe
+- Ground Pound
+- Claw Rush
+Preserve these moves and their intended properties.
+
+Do not silently remove moves or change their identities.
+4. Rebuild the missing combat and AI code
+The uploaded project may contain incomplete or cut-off sections. Reconstruct whatever is missing.
+
+The combat system already begins with an Arena class that handles:
+- Fighters.
+- Projectiles.
+- Obstacles.
+- Combat time.
+- Fight state.
+- Events and listeners.
+- Combat logs.
+- Rematches.
+- Fighter spawning.
+- Fighter lookup.
+- Enemy and ally identification.
+- Obstacle collision.
+- Fighter recalculation.
+The fighter object already contains fields such as:
+- c
+- def
+- id
+- name
+- x, y
+- vx, vy
+- face
+- radius
+- state
+- stateT
+- act
+- dodge
+- blockT
+- hurtT
+- noStagger
+- cd
+- counterT
+- dead
+- energy
+- intent
+- pendingForm
+- transformDur
+- avoidSide
+- hp
+- maxHp
+- stamina
+- st
+- ai
+Preserve the combat simulation and make sure the AI actually interacts with it correctly.
+
+Do not invent incompatible fighter properties.
+
+Inspect the full uploaded code to determine the correct interfaces before implementing anything.
+5. Advanced decision-making AI
+This is one of the most important parts of the project.
+
+I want a real tactical decision-making system, not a basic collection of random attack choices.
+
+The AI should evaluate the current combat situation before deciding what to do.
+
+Its decision-making should consider:
+- Distance to the opponent.
+- Relative movement.
+- Current health.
+- Current stamina and energy.
+- Available moves.
+- Move cooldowns.
+- Attack windup and recovery.
+- Attack range.
+- Attack type.
+- Projectile threats.
+- Obstacles.
+- Opponent attack tells.
+- Opponent behavior patterns.
+- Previous combat results.
+- Personality.
+- Current transformation.
+- Ally and enemy positions.
+- Whether the opponent is vulnerable.
+- Whether the AI is currently vulnerable.
+- Whether an attack is likely to miss.
+- Whether an attack can be interrupted.
+- Whether an opponent is baiting an attack.
+- Whether retreating or repositioning would be better.
+The AI should evaluate possible actions and select the most useful one.
+
+Possible actions include:
+- Attack.
+- Use a specific move.
+- Dodge.
+- Block.
+- Counter.
+- Interrupt.
+- Approach.
+- Retreat.
+- Circle.
+- Flank.
+- Maintain distance.
+- Chase.
+- Wait.
+- Transform.
+- Protect an ally when applicable.
+The AI should not constantly attack just because an attack is available.
+
+It should recognize when attacking would be a bad decision.
+
+It should also avoid becoming passive or endlessly circling.
+Tactical reasoning
+Implement a decision system that can evaluate the likely consequences of its choices.
+
+For example:
+
+If an opponent frequently uses a slow attack with a recognizable windup, the AI should learn to evade or interrupt it.
+
+If an opponent repeatedly dodges the same attack, the AI should stop relying on that attack and try something different.
+
+If an opponent is vulnerable after missing a heavy attack, the AI should recognize the opportunity to punish it.
+
+If an opponent keeps approaching recklessly, the AI should consider defensive counters.
+
+If the AI is low on stamina, it should consider conserving resources.
+
+If a long-range projectile attack is available and the opponent is far away, the AI should evaluate whether using it is worthwhile.
+
+These are examples of behavior, not hardcoded rules that should apply identically to every character.
+Intelligence versus experience
+Keep intelligence separate from level.
+
+Intelligence should determine how effectively a character evaluates situations and uses available information.
+
+Experience should determine how much practical knowledge the character has accumulated.
+
+A low-level intelligent character should still make sensible decisions.
+
+A high-level inexperienced character should have improved stats but should not magically know every opponent's behavior.
+6. Learning and adaptation
+The AI should learn from actual combat outcomes.
+
+Track whether decisions were successful.
+
+For example:
+- Did an attack land?
+- Was it blocked?
+- Was it dodged?
+- Did it whiff?
+- Did the AI get interrupted?
+- Did a defensive action prevent damage?
+- Did a counter successfully punish an opponent?
+- Did a strategy repeatedly fail?
+- Did a particular move perform well against a particular opponent?
+Use these results to adjust future decisions.
+
+Learning should be gradual, not instantaneous.
+
+Do not let the AI exploit perfect knowledge of information it has never observed.
+
+Different characters should develop different fighting styles over time.
+7. EXP, levels, and permanent growth
+Characters should earn EXP through combat.
+
+EXP should be awarded for meaningful actions, not just winning.
+
+Use the existing EXP reward settings.
+
+Characters should level up when they accumulate enough EXP.
+
+Leveling should permanently improve their base form.
+
+Important: transformations must never replace or erase base-form progression.
+
+Every character should continue getting stronger in their original base form even after unlocking transformations.
+
+For example:
+- Level 1: Base Sonic.
+- Level 2: Unlocks a transformation.
+- Level 3: Base Sonic receives more permanent stat growth.
+- Level 4: Another transformation milestone.
+- Level 5: Base Sonic becomes stronger again.
+Transformations should be additional forms, not replacements for the original character.
+
+The character's overall progression should remain shared.
+8. Transformations
+Use the existing formEvery setting.
+
+Transformations should unlock at the appropriate level milestones.
+
+Each form can have:
+- Its own stat multipliers.
+- Its own move availability.
+- Its own visual appearance.
+- Its own energy costs.
+- Its own transformation duration or drain.
+- Its own tactical advantages.
+The AI should decide when transforming is useful.
+
+It should not transform immediately every time a form becomes available.
+
+It should consider the opponent, current health, energy, combat situation, and transformation costs.
+
+Ensure transformations work with the existing def.forms structure.
+9. Sonic implementation
+Sonic is the first playable character.
+
+Preserve the existing Sonic character definition and move list.
+
+Make sure Sonic's AI takes advantage of his speed and mobility.
+
+He should be capable of:
+- Closing distance quickly.
+- Evading attacks.
+- Using spin-based attacks.
+- Performing homing attacks.
+- Punishing openings.
+- Maintaining pressure.
+- Using ranged options when appropriate.
+- Changing strategies when opponents adapt.
+Do not make him spam one move constantly.
+
+His personality should influence his fighting style.
+
+His intelligence should allow him to make tactical decisions even at low levels.
+10. Combat quality
+Make the actual combat simulation reliable.
+
+Check:
+- Movement.
+- Collision.
+- Hit detection.
+- Damage.
+- Stagger.
+- Knockback.
+- Projectiles.
+- Attack windups.
+- Active frames.
+- Recovery.
+- Cooldowns.
+- Stamina and energy.
+- Dodging.
+- Blocking.
+- Counters.
+- Interrupts.
+- Obstacles.
+- Death and victory conditions.
+- Rematches.
+- Transformations.
+Fix broken interactions between systems.
+
+Avoid infinite loops, NaN values, undefined references, and characters getting permanently stuck.
+
+Make sure multiple fighters can operate simultaneously without their AI interfering with one another.
+11. Debugging and observability
+I want to be able to understand what the AI is doing.
+
+Add or repair a debugging interface that can display:
+- Current AI intention.
+- Current target.
+- Selected strategy.
+- Selected move.
+- Decision scores.
+- Threat assessments.
+- Opponent knowledge.
+- Memory confidence.
+- Recent learned information.
+- EXP.
+- Level.
+- Current form.
+- Personality traits.
+- Recent combat events.
+Add useful logs explaining why the AI selected an action.
+
+For example:
+
+"Sonic chose to evade because the opponent's heavy attack has a high predicted hit probability."
+
+"Sonic avoided Spin Dash because the opponent has repeatedly punished its recovery."
+
+"Sonic selected Homing Attack because the opponent was vulnerable at medium range."
+
+Do not fill the logs with meaningless repeated messages.
+12. Persistence
+Save important information between sessions.
+
+This includes:
+- Character levels.
+- EXP.
+- Permanent base stats.
+- Unlocked transformations.
+- Character-specific progression.
+- Personality.
+- General learning.
+- Opponent-specific memories.
+- Learned counters.
+- Move performance.
+- Strategy performance.
+- Encounter history.
+Make sure saving and loading do not erase existing data.
+
+Provide safe handling for older save versions.
+13. Code quality and output requirements
+This part is extremely important.
+
+I need the actual finished project, not a tutorial.
+
+Follow these rules:
+1. Inspect all uploaded files first.
+2. Identify incomplete files, missing functions, broken references, and incompatible APIs.
+3. Rebuild missing code where necessary.
+4. Preserve existing working features.
+5. Make sure every JavaScript module agrees on property names and function signatures.
+6. Do not use placeholder functions for important gameplay systems.
+7. Do not leave TODO comments instead of implementing features.
+8. Do not give me pseudocode.
+9. Do not omit sections because the response is getting long.
+10. Do not tell me to manually guess where code belongs.
+Return the complete contents of every modified or newly created file.
+
+Keep the files separated and clearly labeled with their exact filenames.
+
+For example:
+- index.html
+- style.css
+- util.js
+- persistence system.js
+- personality system.js
+- memory sys.js
+- progression system.js
+- character manager.js
+- combat system.js
+- character ai.js
+- Any additional files required by the project.
+Use the actual filenames from my uploaded project whenever possible.
+
+If a file needs to be completely rewritten, provide the entire replacement file.
+
+If a file only needs a small change, still explain exactly what changed and provide the complete updated file so I can replace it without manually combining code fragments.
+14. Testing
+Before declaring the project finished, check the code for:
+- Syntax errors.
+- Missing imports or script references.
+- Undefined variables.
+- Incorrect property names.
+- Incompatible function arguments.
+- Broken event listeners.
+- Incorrect object structures.
+- Save/load failures.
+- AI decision failures.
+- Transformation failures.
+- Combat simulation errors.
+If possible, run the project and test several fights.
+
+Test multiple characters fighting simultaneously, repeated rematches, leveling up, transformations, and persistence after refreshing the browser.
+
+Do not claim that something was tested if it was not.
+FINAL INSTRUCTION
+I want you to take responsibility for rebuilding the incomplete project into one coherent, functioning game.
+
+Do not just write a new AI module and leave the rest broken.
+
+Do not focus exclusively on the decision maker while ignoring the combat system, progression, memory, or transformations.
+
+Everything needs to work together.
+
+If you encounter missing code, reconstruct it using the existing architecture and the requirements above. If an implementation detail cannot be determined from the uploaded files, make a sensible compatible decision and explain it.
+
+Prioritize a complete, stable, playable project over adding unnecessary features.
+
+Return the complete updated files, neatly separated, with no missing sections.
+APPENDIX A — ACTUAL SOURCE CODE PROVIDED IN THIS PROMPT
+The following is the exact source text I currently have. It is partial: the character manager stops during its forms definition, and the combat system stops during recalc(f, init). Treat these as the actual existing code fragments, not as complete files. Reconstruct the missing portions and cross-check compatibility. Do not silently pretend the omitted code was present.
+util.js
+(function (CSB) {
+  CSB.U = {
+    clamp: (v, a, b) => (v < a ? a : v > b ? b : v),
+    lerp: (a, b, t) => a + (b - a) * t,
+    dist: (a, b) => Math.hypot(a.x - b.x, a.y - b.y),
+    ang: (a, b) => Math.atan2(b.y - a.y, b.x - a.x),
+    angDiff: (a, b) => {
+      let d = a - b;
+      while (d > Math.PI) d -= Math.PI * 2;
+      while (d < -Math.PI) d += Math.PI * 2;
+      return d;
+    },
+    uid: (p) => p + '_' + Math.random().toString(36).slice(2, 8),
+    pick: (a) => a[Math.floor(Math.random() * a.length)],
+    gauss: () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5,
+    clone: (o) => JSON.parse(JSON.stringify(o)),
+    esc: (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])),
+  };
+})((globalThis.CSB = globalThis.CSB || {}));
+persistance system.js
+(function (CSB) {
+  const KEY = 'cis_save_v1';
+
+  CSB.defaultSettings = {
+    aiInterval: 0.15,
+    learningSpeed: 1,
+    expBase: 100,
+    expGrowth: 1.25,
+    maxLevel: 50,
+    formEvery: 2,
+    growthMult: 1,
+    simSpeed: 1,
+    autoRematch: true,
+    obstacles: true,
+    expRewards: { hitLanded: 2, evade: 3, block: 2.5, counter: 6, interrupt: 4, win: 40, newOpponent: 12, technique: 15, survive: 10 },
+  };
+
+  function migrate(d) {
+    d.version = d.version || 1;
+    d.settings = Object.assign({}, CSB.defaultSettings, d.settings || {});
+    d.settings.expRewards = Object.assign({}, CSB.defaultSettings.expRewards, d.settings.expRewards || {});
+    d.characters = d.characters || [];
+    return d;
+  }
+
+  CSB.Persistence = {
+    load() {
+      try {
+        if (typeof localStorage === 'undefined') return null;
+        const raw = localStorage.getItem(KEY);
+        if (!raw) return null;
+        return migrate(JSON.parse(raw));
+      } catch (e) {
+        console.warn('Load failed', e);
+        return null;
+      }
+    },
+    save(state) {
+      try {
+        if (typeof localStorage === 'undefined') return false;
+        state.version = 1;
+        state.savedAt = Date.now();
+        localStorage.setItem(KEY, JSON.stringify(state));
+        return true;
+      } catch (e) {
+        console.warn('Save failed', e);
+        return false;
+      }
+    },
+    exportText(state) { return JSON.stringify(state); },
+    importText(txt) { return migrate(JSON.parse(txt)); },
+    wipe() { try { localStorage.removeItem(KEY); } catch (e) {} },
+  };
+})((globalThis.CSB = globalThis.CSB || {}));
+personality system.js
+(function (CSB) {
+  const U = CSB.U;
+  const traits = ['aggression', 'patience', 'confidence', 'caution', 'riskTolerance', 'curiosity', 'adaptability', 'persistence', 'protectiveness', 'unpredictability'];
+  CSB.Personality = {
+    traits,
+    jitter(base, amt = 0.07) {
+      const out = {};
+      traits.forEach((t) => (out[t] = U.clamp((base[t] ?? 0.5) + (Math.random() - 0.5) * 2 * amt, 0, 1)));
+      return out;
+    },
+    withBias(p, bias) {
+      if (!bias) return p;
+      const o = Object.assign({}, p);
+      for (const k in bias) o[k] = U.clamp((o[k] ?? 0.5) + bias[k], 0, 1);
+      return o;
+    },
+    describe(p) {
+      return traits.map((t) => [t, p[t]]).sort((a, b) => Math.abs(b[1] - 0.5) - Math.abs(a[1] - 0.5)).slice(0, 3)
+        .map(([t, v]) => (v >= 0.5 ? 'high ' : 'low ') + t).join(', ');
+    },
+  };
+})((globalThis.CSB = globalThis.CSB || {}));
+memory sys.js
+(function (CSB) {
+  const U = CSB.U;
+  const M = (CSB.Memory = {
+    newMemory() {
+      return { long: { opponents: {}, general: { my: {}, combos: {}, observed: {}, avgTravel: 0, travelN: 0 } } };
+    },
+    peek(c, oc) { return c.memory.long.opponents[oc.id] || null; },
+    getOpp(c, oc) {
+      const L = c.memory.long.opponents;
+      if (!L[oc.id]) {
+        L[oc.id] = {
+          id: oc.id, name: oc.name, defId: oc.defId, firstSeen: Date.now(),
+          encounters: 0, wins: 0, losses: 0, lastResult: null, rivalry: 0,
+          tells: {}, my: {}, strat: {}, approach: { tries: 0, intercepted: 0 }, flank: { tries: 0, intercepted: 0 },
+          counters: {}, combos: {}, interrupts: {},
+        };
+      }
+      L[oc.id].name = oc.name;
+      return L[oc.id];
+    },
+    tellEntry(c, oc, tell) {
+      const r = M.getOpp(c, oc);
+      return r.tells[tell] || (r.tells[tell] = { n: 0, obs: 0, seen: 0, windup: 0, reach: 0, travel: 0, speed: 0, kind: null, hitMe: 0, dodged: 0, blocked: 0 });
+    },
+    conf(e) { return e ? 1 - Math.exp(-0.55 * e.obs) : 0; },
+    tellInfo(c, oc, tell) {
+      const r = M.peek(c, oc);
+      const e = r && r.tells[tell];
+      return { e: e || null, conf: M.conf(e) };
+    },
+    knowledge(c, oc) {
+      const r = M.peek(c, oc);
+      if (!r) return 0;
+      const ts = Object.values(r.tells);
+      if (!ts.length) return 0;
+      return U.clamp(ts.reduce((a, e) => a + M.conf(e), 0) / Math.max(2, ts.length), 0, 1);
+    },
+    moveRate(c, oc, moveId) {
+      const g = c.memory.long.general.my[moveId] || { tried: 0, landed: 0 };
+      const r = M.peek(c, oc);
+      const o = (r && r.my[moveId]) || { tried: 0, landed: 0 };
+      const prior = (g.landed + 1) / (g.tried + 2);
+      return { rate: (o.landed + prior * 3) / (o.tried + 3), n: o.tried };
+    },
+    bump(obj, key, field, n = 1) {
+      const o = obj[key] || (obj[key] = { tried: 0, landed: 0, evaded: 0, blocked: 0, whiffed: 0, interrupted: 0 });
+      o[field] += n;
+      return o;
+    },
+  });
+})((globalThis.CSB = globalThis.CSB || {}));
+character manager.js
+(function (CSB) {
+  const U = CSB.U, P = CSB.Progression;
+
+  const mv = (o) => Object.assign({ kind: 'melee', reach: 30, radius: 22, stagger: 0.2, knock: 80, cost: 4, lunge: 0, turn: 0, minRange: 0, active: 0.1, projSpeed: 0, projLife: 0 }, o);
+  const toMap = (arr) => { const m = {}; arr.forEach((x) => (m[x.id] = mv(x))); return m; };
+
+  const defs = {};
+
+  // ---------- SONIC ----------
+  defs.sonic = {
+    id: 'sonic', name: 'Sonic', color: '#2f6bff',
+    baseStats: { speed: 16, acceleration: 14, reaction: 12, proficiency: 8, evasion: 14, endurance: 7, precision: 10, technique: 10, adaptability: 11 },
+    growth: { speed: 0.5, acceleration: 0.4, reaction: 0.45, proficiency: 0.4, evasion: 0.4, endurance: 0.4, precision: 0.4, technique: 0.45, adaptability: 0.3 },
+    personality: { aggression: 0.65, patience: 0.35, confidence: 0.85, caution: 0.35, riskTolerance: 0.7, curiosity: 0.75, adaptability: 0.7, persistence: 0.6, protectiveness: 0.8, unpredictability: 0.6 },
+    intel: { foresight: 0.55, noise: 0.12, vision: 650, learning: 1 },
+    moves: toMap([
+      { id: 'jab', name: 'Jab', tell: 'quick_punch', dmg: 7, reach: 30, radius: 22, windup: 0.12, active: 0.08, recover: 0.2, stagger: 0.18, knock: 60, cost: 3 },
+      { id: 'kick', name: 'Kick', tell: 'leg_cock', dmg: 10, reach: 38, radius: 24, windup: 0.2, active: 0.1, recover: 0.28, stagger: 0.25, knock: 110, cost: 5 },
+      { id: 'spin_slash', name: 'Spin Slash', tell: 'spin_up', kind: 'aoe', dmg: 9, reach: 0, radius: 56, windup: 0.16, active: 0.18, recover: 0.32, stagger: 0.22, knock: 140, cost: 6 },
+      { id: 'spin_dash', name: 'Spin Dash', tell: 'curl_rev', kind: 'charge', dmg: 14, reach: 10, radius: 24, windup: 0.45, active: 0.34, recover: 0.5, lunge: 560, stagger: 0.35, knock: 200, cost: 10, minRange: 110 },
+      { id: 'homing', name: 'Homing Attack', tell: 'air_lock', kind: 'homing', dmg: 12, reach: 10, radius: 26, windup: 0.2, active: 0.32, recover: 0.42, lunge: 520, turn: 5, stagger: 0.3, knock: 160, cost: 9, minRange: 70 },
+      { id: 'chaos_blast', name: 'Chaos Blast', tell: 'charge_palm', kind: 'projectile', dmg: 15, radius: 16, windup: 0.3, active: 0.08, recover: 0.35, projSpeed: 620, projLife: 0.9, stagger: 0.3, knock: 120, cost: 12, minRange: 120 },
+      { id: 'flash_strike', name: 'Flash Strike', tell: 'golden_flash', kind: 'charge', dmg: 18, reach: 14, radius: 26, windup: 0.14, active: 0.25, recover: 0.32, lunge: 900, stagger: 0.3, knock: 200, cost: 12, minRange: 100 },
+      { id: 'prism_beam', name: 'Prism Beam', tell: 'prism_charge', kind: 'projectile', dmg: 22, radius: 22, windup: 0.4, active: 0.08, recover: 0.4, projSpeed: 800, projLife: 1.0, stagger: 0.4, knock: 180, cost: 16, minRange: 140 },
+      { id: 'chaos_burst', name: 'Chaos Burst', tell: 'chaos_gather', kind: 'aoe', dmg: 26, radius: 115, windup: 0.35, active: 0.2, recover: 0.45, stagger: 0.5, knock: 280, cost: 18 },
+      { id: 'heavy_swipe', name: 'Heavy Swipe', tell: 'claw_raise', dmg: 20, reach: 52, radius: 34, windup: 0.34, active: 0.14, recover: 0.45, stagger: 0.4, knock: 220, cost: 8 },
+      { id: 'ground_pound', name: 'Ground Pound', tell: 'beast_slam', kind: 'aoe', dmg: 22, radius: 85, windup: 0.5, active: 0.15, recover: 0.55, stagger: 0.5, knock: 260, cost: 12 },
+      { id: 'claw_rush', name: 'Claw Rush', tell: 'beast_crouch', kind: 'charge', dmg: 17, reach: 40, radius: 32, windup: 0.3, active: 0.35, recover: 0.5, lunge: 420, stagger: 0.4, knock: 220, cost: 10, minRange: 90 },
+    ]),
+    forms: [
+      { id: 'base', name: 'Base Sonic', color: '#2f6bff', statMult: {}, hpMult: 1, drain: 0, enterEnergy: 0, moves: ['jab', 'kick', 'spin_slash', 'spin_dash', 'homing'],
+combat system.js
+
+(function (CSB) {
+  const U = CSB.U;
+  const W = 1000, H = 600;
+
+  function nearestOnRect(o, x, y) { return { x: U.clamp(x, o.x, o.x + o.w), y: U.clamp(y, o.y, o.y + o.h) }; }
+  function pushOutRect(f, o) {
+    const n = nearestOnRect(o, f.x, f.y);
+    const dx = f.x - n.x, dy = f.y - n.y, d = Math.hypot(dx, dy);
+    if (d >= f.radius) return;
+    if (d > 0) { f.x = n.x + (dx / d) * f.radius; f.y = n.y + (dy / d) * f.radius; return; }
+    const l = f.x - o.x, r = o.x + o.w - f.x, t = f.y - o.y, b = o.y + o.h - f.y, m = Math.min(l, r, t, b);
+    if (m === l) f.x = o.x - f.radius; else if (m === r) f.x = o.x + o.w + f.radius;
+    else if (m === t) f.y = o.y - f.radius; else f.y = o.y + o.h + f.radius;
+  }
+
+  class Arena {
+    constructor(settings, mgr) {
+      this.s = settings; this.mgr = mgr; this.w = W; this.h = H;
+      this.fighters = []; this.projectiles = []; this.obstacles = [];
+      this.time = 0; this.fightTime = 0; this.fightActive = false; this.ended = false;
+      this.listeners = []; this.log = []; this.logSeq = 0; this.aiPaused = false; this.rematchIn = 0;
+      this.makeObstacles();
+    }
+    on(fn) { this.listeners.push(fn); }
+    emit(type, d = {}) { d.type = type; d.t = this.time; this.listeners.forEach((l) => l(d)); }
+    devLog(msg, cat) { this.log.push({ t: this.time, msg, cat: cat || '' }); if (this.log.length > 400) this.log.shift(); this.logSeq++; }
+
+    byId(id) { return this.fighters.find((f) => f.id === id); }
+    byChar(c) { return this.fighters.find((f) => f.c === c); }
+    teamOf(f) { return f.c.team === 'ffa' ? f.id : f.c.team; }
+    enemiesOf(f) { return this.fighters.filter((o) => !o.dead && o !== f && this.teamOf(o) !== this.teamOf(f)); }
+    alliesOf(f) { return this.fighters.filter((o) => !o.dead && o !== f && this.teamOf(o) === this.teamOf(f)); }
+
+    makeObstacles() {
+      this.obstacles = [];
+      if (!this.s.obstacles) return;
+      for (let i = 0; i < 4; i++) {
+        const w = 50 + Math.random() * 60, h = 50 + Math.random() * 90;
+        this.obstacles.push({ x: 340 + Math.random() * (320 - w), y: 50 + Math.random() * (H - 100 - h), w, h });
+      }
+    }
+    lineBlocked(a, b) {
+      for (let i = 1; i < 10; i++) {
+        const x = a.x + ((b.x - a.x) * i) / 10, y = a.y + ((b.y - a.y) * i) / 10;
+        for (const o of this.obstacles) if (x > o.x - 8 && x < o.x + o.w + 8 && y > o.y - 8 && y < o.y + o.h + 8) return true;
+      }
+      return false;
+    }
+
+    // ---------- roster ----------
+    syncFighters() {
+      const ids = new Set(this.mgr.list().map((c) => c.id));
+      this.fighters = this.fighters.filter((f) => ids.has(f.id));
+      this.mgr.list().forEach((c) => { if (!this.byChar(c)) this.spawn(c); });
+      if (!this.fightActive) this.placeFighters();
+    }
+    spawn(c) {
+      const def = CSB.Characters.defs[c.defId];
+      const f = { c, def, id: c.id, name: c.name, x: 500, y: 300, vx: 0, vy: 0, face: 0, radius: 16, state: 'idle', stateT: 0, act: null, dodge: null, blockT: 0, hurtT: 0, noStagger: 0, cd: { dodge: 0 }, counterT: 0, dead: false, energy: 20, intent: { mode: 'hold' }, pendingForm: null, transformDur: 0, avoidSide: 0 };
+      this.recalc(f, true);
+      f.hp = f.maxHp; f.stamina = f.st.maxStamina;
+      f.ai = new CSB.CharacterAI(f, this);
+      this.fighters.push(f);
+      return f;
+    }
+    recalc(f, init) {

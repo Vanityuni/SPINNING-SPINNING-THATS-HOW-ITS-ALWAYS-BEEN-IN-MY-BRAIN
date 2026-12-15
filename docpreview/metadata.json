@@ -1,0 +1,6 @@
+{
+  "name": "Kinetic Arena — Tactical AI Combat Sandbox",
+  "description": "A MUGEN-inspired character combat simulator with independently controlled tactical AI fighters, opponent memory, transformations, and permanent progression.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
